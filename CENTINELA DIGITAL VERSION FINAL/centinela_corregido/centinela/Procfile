@@ -1,0 +1,1 @@
+web: gunicorn CENTINELA DIGITAL VERSION FINAL/centinela_corregido/centinela/backend/app:app
