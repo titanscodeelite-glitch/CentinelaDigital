@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: centinela-digital
+    env: python
+    rootDir: "CENTINELA DIGITAL VERSION FINAL/centinela_corregido/centinela/backend"
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
