@@ -1,0 +1,379 @@
+{% extends "base.html" %}
+{% block title %}Nosotros - Centinela Digital{% endblock %}
+{% block nav_nosotros %}activo{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+.hero-nosotros{background:linear-gradient(135deg,#8B0000 0%,#a50000 100%);color:#fff;padding:50px 30px;border-radius:16px;margin-bottom:28px;position:relative;overflow:hidden}
+.hero-nosotros::before{content:'🛡️';position:absolute;right:-30px;top:-40px;font-size:200px;opacity:.07}
+.hero-nosotros h2{font-size:32px;font-weight:800;margin-bottom:10px;position:relative}
+.hero-nosotros p{opacity:.9;font-size:15px;max-width:640px;line-height:1.7;position:relative}
+.creador-card{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:24px;text-align:center;transition:.2s}
+.creador-card:hover{transform:translateY(-3px);box-shadow:var(--sombra-md);border-color:#fca5a5}
+.creador-avatar{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#8B0000,#a50000);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;margin:0 auto 14px}
+.creador-card h4{font-size:14.5px;margin-bottom:4px;line-height:1.4}
+.creador-rol{font-size:11px;color:var(--rojo);font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px}
+.creador-card p{font-size:12.5px;color:var(--texto-mut);line-height:1.6}
+#mapa-riesgo{height:480px;border-radius:14px;border:1px solid var(--borde);z-index:1}
+.leyenda-mapa{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:12.5px}
+.leyenda-mapa span{display:inline-flex;align-items:center;gap:6px}
+.leyenda-mapa i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.valor-item{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:12px;background:#f9fafb;margin-bottom:10px}
+.valor-ic{width:42px;height:42px;border-radius:10px;background:#fdf2f2;color:var(--rojo);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.valor-item strong{display:block;font-size:14px;margin-bottom:2px}
+.valor-item span{font-size:12.5px;color:var(--texto-mut);line-height:1.5}
+.faq-item{background:#fff;border:1px solid var(--borde);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.faq-item summary{padding:16px 20px;cursor:pointer;font-weight:600;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:'+';font-size:20px;color:var(--rojo);font-weight:700}
+.faq-item[open] summary::after{content:'−'}
+.faq-item p{padding:0 20px 16px;font-size:13.5px;color:var(--texto-mut);line-height:1.6}
+.stats-nosotros{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:28px}
+.stat-n{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:22px;text-align:center}
+.stat-n .num{font-size:30px;font-weight:800;color:var(--rojo);line-height:1}
+.stat-n .lbl{font-size:12.5px;color:var(--texto-mut);margin-top:6px}
+
+/* ESTILOS VIOLENTOMETER */
+.violentometer-card { background: #fff; border-radius: 16px; padding: 30px; margin-bottom: 28px; box-shadow: var(--sombra-sm); }
+.violentometer-header { text-align: center; margin-bottom: 30px; }
+.violentometer-header h2 { font-size: 36px; font-weight: 900; color: #000; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 5px; }
+.violentometer-header p { font-size: 16px; font-weight: 700; color: #333; background: #fde047; display: inline-block; padding: 5px 15px; border-radius: 20px; }
+.violentometer-grid { display: grid; grid-template-columns: 1fr 80px 1fr; gap: 20px; align-items: center; }
+.column { display: flex; flex-direction: column; gap: 15px; }
+.col-title { text-align: center; font-size: 20px; font-weight: 800; padding: 10px; border-radius: 12px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.col-title.pos { background: #dcfce7; color: #166534; }
+.col-title.neg { background: #fee2e2; color: #991b1b; }
+.col-title i { font-size: 24px; }
+
+.sentence-item { display: flex; align-items: center; gap: 12px; padding: 15px; border-radius: 12px; cursor: pointer; transition: 0.2s; border: 2px solid transparent; }
+.sentence-item:hover { transform: scale(1.02); }
+.sentence-item.active { border-color: #333; box-shadow: 0 4px 12px rgba(0,0,0,0.15); transform: scale(1.03); }
+.sentence-item .num { font-size: 20px; font-weight: 900; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(255,255,255,0.6); flex-shrink: 0; }
+.sentence-item .txt { font-size: 13.5px; font-weight: 600; line-height: 1.3; color: #111; }
+.sentence-item .icon { font-size: 24px; margin-left: auto; opacity: 0.7; }
+
+/* Colores de los items (Simulando la imagen) */
+.sentence-item.pos-1 { background: #86efac; } /* Verde claro */
+.sentence-item.pos-2 { background: #bbf7d0; } /* Verde más claro */
+.sentence-item.pos-3 { background: #d9f99d; } /* Verde amarillento */
+.sentence-item.pos-4 { background: #fef08a; } /* Amarillo */
+.sentence-item.pos-5 { background: #fde047; } /* Amarillo fuerte */
+
+.sentence-item.neg-1 { background: #fdba74; } /* Naranja claro */
+.sentence-item.neg-2 { background: #f97316; } /* Naranja fuerte */
+.sentence-item.neg-3 { background: #fb923c; } /* Naranja */
+.sentence-item.neg-4 { background: #ef4444; } /* Rojo */
+.sentence-item.neg-5 { background: #dc2626; color: white; } /* Rojo oscuro */
+.sentence-item.neg-5 .txt { color: white; }
+.sentence-item.neg-5 .num { background: rgba(255,255,255,0.2); }
+
+/* Termómetro central */
+.thermometer { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-height: 400px; position: relative; }
+.thermo-tube { width: 40px; height: 100%; border: 4px solid #111; border-radius: 20px; position: relative; background: #f3f4f6; overflow: hidden; display: flex; flex-direction: column-reverse; }
+.thermo-fill { width: 100%; height: 20%; background: #ef4444; transition: height 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+.thermo-bulb { width: 80px; height: 80px; border: 4px solid #111; border-radius: 50%; background: #ef4444; position: absolute; bottom: -40px; display: flex; align-items: center; justify-content: center; transition: background 0.4s; }
+.thermo-bulb span { font-size: 11px; font-weight: 900; color: #111; text-align: center; line-height: 1.1; }
+
+@media(max-width: 850px) {
+  .violentometer-grid { grid-template-columns: 1fr; }
+  .thermometer { display: none; }
+  .column { margin-bottom: 20px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container fade-in">
+
+  <div class="hero-nosotros">
+    <h2>Acerca de Centinela Digital</h2>
+    <p>Somos una plataforma ciudadana que conecta a la comunidad de Chimalhuacán con instituciones especializadas para prevenir y atender situaciones de violencia. Creemos en la tecnología como puente para construir entornos más seguros y dignos.</p>
+  </div>
+
+  <div class="stats-nosotros">
+    <div class="stat-n"><div class="num">{{ total_reportes|default(0) }}</div><div class="lbl">Reportes registrados</div></div>
+    <div class="stat-n"><div class="num">{{ total_instituciones|default(0) }}</div><div class="lbl">Instituciones aliadas</div></div>
+    <div class="stat-n"><div class="num">{{ cerrados|default(0) }}</div><div class="lbl">Casos cerrados</div></div>
+    <div class="stat-n"><div class="num">{{ total_usuarios|default(0) }}</div><div class="lbl">Usuarios activos</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:28px">
+    <div class="card-header"><h3>🎯 Nuestra misión</h3></div>
+    <p style="font-size:14px;line-height:1.8;color:#374151">
+      Brindar a la ciudadanía de Chimalhuacán un canal seguro, confidencial y accesible para reportar situaciones de riesgo, y canalizarlas de manera oportuna a las instituciones adecuadas. Buscamos que ninguna denuncia quede en el olvido y que cada persona pueda ejercer su derecho a vivir sin violencia.
+    </p>
+  </div>
+
+  <div class="card" style="margin-bottom:28px;border-left:4px solid var(--rojo)">
+    <div class="card-header">
+      <h3>📚 Investigación y análisis: Estrés crónico causado por la violencia</h3>
+      <span class="badge rojo">Grupo 506</span>
+    </div>
+    <p style="font-size:14px;line-height:1.7;color:#374151;margin-bottom:14px">
+      Consulta el documento de investigación sobre cómo la exposición prolongada a la violencia familiar, escolar, comunitaria, de género o digital activa el eje hipotálamo-hipófisis-suprarrenal, genera sobrecarga alostática e impacta el desarrollo en la infancia y adolescencia.
+    </p>
+    <a href="{{ url_for('static', filename='docs/investigacion_estres_cronico.pdf') }}" target="_blank" rel="noopener" class="btn btn-primary">📄 Descargar / ver investigación en PDF</a>
+  </div>
+
+  <!-- INICIO VIOLENTOMETER INTERACTIVO -->
+  <div class="violentometer-card">
+    <div class="violentometer-header">
+      <h2>Violentometer</h2>
+      <p>Violence in Chimalhuacán</p>
+      <div style="font-size: 14px; margin-top: 10px; font-style: italic; color: #555;">Small actions make a big difference... let's build a safer community!</div>
+    </div>
+
+    <div class="violentometer-grid">
+      <!-- COLUMNA POSITIVA -->
+      <div class="column">
+        <div class="col-title pos">😊 POSITIVE SENTENCES</div>
+        
+        <div class="sentence-item pos-1" onclick="activateSentence(this, 20, '#10b981')">
+          <div class="num">1</div>
+          <div class="txt"><strong>YOU SHOULD</strong> support your neighbors and talk to each other.</div>
+          <div class="icon">🤝</div>
+        </div>
+        <div class="sentence-item pos-2" onclick="activateSentence(this, 40, '#34d399')">
+          <div class="num">2</div>
+          <div class="txt"><strong>YOU SHOULD</strong> respect your community spaces and keep them clean.</div>
+          <div class="icon">🚮</div>
+        </div>
+        <div class="sentence-item pos-3" onclick="activateSentence(this, 60, '#facc15')">
+          <div class="num">3</div>
+          <div class="txt"><strong>YOU SHOULD</strong> participate in local activities and get involved in your community.</div>
+          <div class="icon">🏘️</div>
+        </div>
+        <div class="sentence-item pos-4" onclick="activateSentence(this, 80, '#fde047')">
+          <div class="num">4</div>
+          <div class="txt"><strong>YOU SHOULD</strong> be kind and treat others with respect.</div>
+          <div class="icon">❤️</div>
+        </div>
+        <div class="sentence-item pos-5" onclick="activateSentence(this, 100, '#f59e0b')">
+          <div class="num">5</div>
+          <div class="txt"><strong>YOU SHOULD</strong> report any violence or suspicious activity.</div>
+          <div class="icon">🛡️</div>
+        </div>
+      </div>
+
+      <!-- TERMÓMETRO CENTRAL -->
+      <div class="thermometer">
+        <div class="thermo-tube">
+          <div class="thermo-fill" id="thermoFill"></div>
+        </div>
+        <div class="thermo-bulb" id="thermoBulb">
+          <span>CHIMAL-<br>HUACÁN</span>
+        </div>
+      </div>
+
+      <!-- COLUMNA NEGATIVA -->
+      <div class="column">
+        <div class="col-title neg">☹️ NEGATIVE SENTENCES</div>
+        
+        <div class="sentence-item neg-1" onclick="activateSentence(this, 80, '#f97316')">
+          <div class="num">1</div>
+          <div class="txt"><strong>YOU SHOULDN'T</strong> ignore violence or think it's "just a normal part of the community."</div>
+          <div class="icon">🚫</div>
+        </div>
+        <div class="sentence-item neg-2" onclick="activateSentence(this, 60, '#fb923c')">
+          <div class="num">2</div>
+          <div class="txt"><strong>YOU SHOULDN'T</strong> get involved in gangs or dangerous groups.</div>
+          <div class="icon">🔫</div>
+        </div>
+        <div class="sentence-item neg-3" onclick="activateSentence(this, 40, '#ef4444')">
+          <div class="num">3</div>
+          <div class="txt"><strong>YOU SHOULDN'T</strong> stay silent when you see domestic violence.</div>
+          <div class="icon">💔</div>
+        </div>
+        <div class="sentence-item neg-4" onclick="activateSentence(this, 20, '#dc2626')">
+          <div class="num">4</div>
+          <div class="txt"><strong>YOU SHOULDN'T</strong> use drugs or engage in criminal activities.</div>
+          <div class="icon">💊</div>
+        </div>
+        <div class="sentence-item neg-5" onclick="activateSentence(this, 10, '#b91c1c')">
+          <div class="num">5</div>
+          <div class="txt"><strong>YOU SHOULDN'T</strong> be part of or support environments where violence is common.</div>
+          <div class="icon">😠</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- FIN VIOLENTOMETER INTERACTIVO -->
+
+  <div class="grid-2" style="margin-bottom:28px">
+    <div class="card">
+      <div class="card-header"><h3>👥 Creadores del proyecto</h3></div>
+      <div class="grid-2" style="gap:16px">
+        
+        <div class="creador-card">
+          <div class="creador-avatar">K</div>
+          <h4>Ramirez Rodriguez Kimberly Guadalupe</h4>
+          <div class="creador-rol">Desarrolladora Full Stack</div>
+          <p>Encargada del backend en Flask, integración con MySQL y arquitectura del sistema.</p>
+        </div>
+
+        <div class="creador-card">
+          <div class="creador-avatar">I</div>
+          <h4>Balderas Contreras Ignascio</h4>
+          <div class="creador-rol">Diseñador UX/UI</div>
+          <p>Responsable del diseño visual, experiencia de usuario y accesibilidad de la plataforma.</p>
+        </div>
+
+        <div class="creador-card">
+          <div class="creador-avatar">N</div>
+          <h4>Antunez Sanchez Naomi Betsabee</h4>
+          <div class="creador-rol">Analista de Datos</div>
+          <p>Encargada del análisis de reportes y generación de estadísticas de riesgo.</p>
+        </div>
+
+        <div class="creador-card">
+          <div class="creador-avatar">M</div>
+          <h4>Rodriguez Lopez Jose Maximiliano</h4>
+          <div class="creador-rol">Coordinador de Proyecto</div>
+          <p>Gestión con instituciones aliadas y vinculación comunitaria en Chimalhuacán.</p>
+        </div>
+
+        <div class="creador-card">
+          <div class="creador-avatar">E</div>
+          <h4>Garci Marquez Emiliano Raymundo</h4>
+          <div class="creador-rol">Desarrollador Backend</div>
+          <p>Encargado de la seguridad, base de datos y lógica de servidor.</p>
+        </div>
+
+        <div class="creador-card">
+          <div class="creador-avatar">D</div>
+          <h4>Tomas Sanchez Dayana Guadalupe</h4>
+          <div class="creador-rol">Diseñadora Gráfica</div>
+          <p>Responsable de la identidad visual y recursos multimedia del proyecto.</p>
+        </div>
+
+      </div>
+      <p style="font-size:12.5px;color:var(--texto-mut);margin-top:16px;text-align:center">
+        Proyecto desarrollado como parte de una iniciativa de prevención comunitaria.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3>💡 Nuestros valores</h3></div>
+      <div class="valor-item">
+        <div class="valor-ic">🔒</div>
+        <div><strong>Confidencialidad</strong><span>Protegemos la identidad de cada persona que reporta.</span></div>
+      </div>
+      <div class="valor-item">
+        <div class="valor-ic">🤝</div>
+        <div><strong>Empatía</strong><span>Escuchamos sin juzgar y acompañamos cada caso.</span></div>
+      </div>
+      <div class="valor-item">
+        <div class="valor-ic">⚡</div>
+        <div><strong>Rapidez</strong><span>Canalizamos con urgencia los casos de mayor riesgo.</span></div>
+      </div>
+      <div class="valor-item">
+        <div class="valor-ic">📊</div>
+        <div><strong>Transparencia</strong><span>Damos seguimiento visible a cada reporte.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:28px">
+    <div class="card-header">
+      <h3>🗺️ Mapa interactivo de zonas de riesgo — Chimalhuacán</h3>
+      <span class="badge rojo">{{ zonas|length if zonas else 0 }} zonas registradas</span>
+    </div>
+    <p style="font-size:13px;color:var(--texto-mut);margin-bottom:14px">
+      Visualización geográfica de las colonias con mayor incidencia reportada. Da clic en cada punto para ver detalles.
+    </p>
+    <div id="mapa-riesgo"></div>
+    <div class="leyenda-mapa">
+      <span><i style="background:#ef4444"></i> Crítica</span>
+      <span><i style="background:#f59e0b"></i> Alta</span>
+      <span><i style="background:#3b82f6"></i> Media</span>
+      <span><i style="background:#10b981"></i> Baja</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3 id="faq">❓ Preguntas frecuentes</h3></div>
+    <details class="faq-item"><summary>¿Mis datos son confidenciales?</summary>
+      <p>Sí. Tu reporte está ligado a tu cuenta para poder darte seguimiento, pero solo el personal autorizado puede verlo y tus archivos no son públicos. Si necesitas denunciar de forma anónima, puedes llamar al 089.</p></details>
+    <details class="faq-item"><summary>¿Cuánto tarda en atenderse un reporte?</summary>
+      <p>Los reportes con nivel de riesgo Crítica o Alta se canalizan de inmediato a las instituciones correspondientes. Los de riesgo Medio o Bajo se atienden en un plazo de 24 a 72 horas.</p></details>
+    <details class="faq-item"><summary>¿Qué pasa si no tengo acceso a internet?</summary>
+      <p>Puedes llamar directamente a las líneas de emergencia (911) o acudir a la institución más cercana. La plataforma es un canal adicional, no un sustituto de los servicios de emergencia.</p></details>
+    <details class="faq-item"><summary>¿Cómo puedo colaborar con el proyecto?</summary>
+      <p>Si eres parte de una institución interesada en sumarse como aliada, escríbenos desde la sección de contacto o acude a nuestras oficinas.</p></details>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// --- LÓGICA DEL VIOLENTÓMETRO ---
+function activateSentence(element, heightPercent, color) {
+  // Quitar la clase 'active' de todos los elementos
+  document.querySelectorAll('.sentence-item').forEach(el => el.classList.remove('active'));
+  
+  // Agregar la clase 'active' al elemento clickeado
+  element.classList.add('active');
+
+  // Actualizar el termómetro
+  const fill = document.getElementById('thermoFill');
+  const bulb = document.getElementById('thermoBulb');
+  
+  fill.style.height = heightPercent + '%';
+  fill.style.backgroundColor = color;
+  bulb.style.backgroundColor = color;
+}
+// Iniciar con el termómetro lleno al 100% por defecto para simular la imagen
+document.getElementById('thermoFill').style.height = '100%';
+
+// --- LÓGICA DEL MAPA ---
+const mapa = L.map('mapa-riesgo').setView([19.4210, -98.9490], 13);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '© OpenStreetMap'
+}).addTo(mapa);
+
+const COLORES = {
+  'Crítica': '#ef4444',
+  'Alta':    '#f59e0b',
+  'Media':   '#3b82f6',
+  'Baja':    '#10b981'
+};
+
+const zonas = {{ zonas|tojson|safe if zonas else '[]' }};
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+zonas.forEach(z => {
+  const color = COLORES[z.nivel_riesgo] || '#6b7280';
+  const radio = z.nivel_riesgo === 'Crítica' ? 14 : z.nivel_riesgo === 'Alta' ? 11 : z.nivel_riesgo === 'Media' ? 9 : 7;
+  const marcador = L.circleMarker([z.latitud, z.longitud], {
+    radius: radio,
+    fillColor: color,
+    color: '#fff',
+    weight: 2,
+    opacity: 1,
+    fillOpacity: 0.85
+  }).addTo(mapa);
+
+  marcador.bindPopup(`
+    <div style="font-family:system-ui,sans-serif;min-width:200px">
+      <strong style="color:#8B0000;font-size:14px">${esc(z.colonia)}</strong><br>
+      <span style="display:inline-block;background:${color};color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;margin:6px 0">
+        Riesgo ${z.nivel_riesgo}
+      </span><br>
+      <span style="font-size:12px;color:#6b7280">${esc(z.descripcion) || 'Sin descripción'}</span><br>
+      <span style="font-size:12px;color:#6b7280">Reportes: <strong>${z.reportes || 0}</strong></span>
+    </div>
+  `);
+});
+
+if (zonas.length === 0) {
+  L.popup()
+    .setLatLng([19.4210, -98.9490])
+    .setContent('<div style="font-family:system-ui;text-align:center;padding:8px"><strong>Chimalhuacán</strong><br><small>Aún no hay zonas de riesgo registradas.</small></div>')
+    .openOn(mapa);
+}
+</script>
+{% endblock %}

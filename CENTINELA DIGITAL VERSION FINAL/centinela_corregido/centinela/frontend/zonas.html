@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Zonas de riesgo - Centinela Digital{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>#mapa-zonas{height:380px;border-radius:12px;border:1px solid var(--borde);z-index:1;cursor:crosshair}</style>
+{% endblock %}
+{% block content %}
+<div class="container fade-in">
+  <div class="page-header">
+    <h2>Zonas de riesgo</h2>
+    <p>Las zonas registradas aquí aparecen en el mapa público de «Nosotros»</p>
+  </div>
+
+  <div class="card" style="margin-bottom:24px">
+    <div class="card-header"><h3>Registrar zona</h3></div>
+    <form method="POST" action="/zonas" id="form-zona">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-row">
+        <div class="form-group"><label>Colonia</label><input name="colonia" class="form-control" maxlength="120" required></div>
+        <div class="form-group"><label>Nivel de riesgo</label>
+          <select name="nivel_riesgo" class="form-control" required>
+            <option value="Baja">🟢 Baja</option><option value="Media">🟡 Media</option>
+            <option value="Alta">🟠 Alta</option><option value="Crítica">🔴 Crítica</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Descripción</label><input name="descripcion" class="form-control" maxlength="255" placeholder="Ej. Alta incidencia de acoso en la vía pública"></div>
+      <div class="form-group">
+        <label>Ubicación: haz clic en el mapa para marcar el punto</label>
+        <div id="mapa-zonas"></div>
+        <input type="hidden" name="latitud" id="latitud"><input type="hidden" name="longitud" id="longitud">
+        <p id="coords" style="font-size:12.5px;color:var(--texto-mut);margin-top:6px">Aún no has marcado un punto.</p>
+      </div>
+      <button class="btn btn-primary">Guardar zona</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>Zonas registradas</h3><span class="badge rojo">{{ zonas|length }}</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Colonia</th><th>Riesgo</th><th>Descripción</th><th>Reportes</th><th>Acciones</th></tr></thead>
+        <tbody>
+          {% for z in zonas %}
+          <tr>
+            <td><strong>{{ z.colonia }}</strong></td>
+            <td><span class="badge {% if z.nivel_riesgo=='Crítica' %}rojo{% elif z.nivel_riesgo=='Alta' %}amarillo{% elif z.nivel_riesgo=='Media' %}azul{% else %}verde{% endif %}">{{ z.nivel_riesgo }}</span></td>
+            <td style="color:var(--texto-mut);font-size:13px">{{ z.descripcion or '—' }}</td>
+            <td>{{ z.reportes }}</td>
+            <td>
+              <form method="POST" action="/zonas/{{ z.id }}/eliminar" onsubmit="return confirm('¿Eliminar esta zona?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-danger btn-sm">Eliminar</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" style="text-align:center;padding:40px;color:var(--texto-mut)">Aún no hay zonas registradas.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const mapa = L.map('mapa-zonas').setView([19.4210, -98.9490], 13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap'}).addTo(mapa);
+const COLORES = {'Crítica':'#ef4444','Alta':'#f59e0b','Media':'#3b82f6','Baja':'#10b981'};
+const existentes = {{ zonas|tojson }};
+existentes.forEach(z => L.circleMarker([z.latitud, z.longitud], {radius: 8, fillColor: COLORES[z.nivel_riesgo] || '#6b7280', color: '#fff', weight: 2, fillOpacity: .85}).addTo(mapa));
+let pin = null;
+mapa.on('click', e => {
+  document.getElementById('latitud').value = e.latlng.lat.toFixed(6);
+  document.getElementById('longitud').value = e.latlng.lng.toFixed(6);
+  document.getElementById('coords').textContent = 'Punto marcado: ' + e.latlng.lat.toFixed(5) + ', ' + e.latlng.lng.toFixed(5);
+  if (pin) pin.setLatLng(e.latlng); else pin = L.marker(e.latlng).addTo(mapa);
+});
+document.getElementById('form-zona').addEventListener('submit', e => {
+  if (!document.getElementById('latitud').value) { e.preventDefault(); alert('Haz clic en el mapa para marcar la ubicación de la zona.'); }
+});
+</script>
+{% endblock %}

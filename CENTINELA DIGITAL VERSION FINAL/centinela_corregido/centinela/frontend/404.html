@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Página no encontrada{% endblock %}
+{% block content %}
+<div class="container" style="text-align:center;padding:80px 20px">
+  <div style="font-size:120px;font-weight:900;color:var(--rojo);line-height:1">{{ codigo|default(404) }}</div>
+  <h2 style="margin:10px 0 10px">{{ titulo|default('Página no encontrada') }}</h2>
+  <p style="color:var(--texto-mut);margin-bottom:24px">{{ mensaje|default('Lo sentimos, no pudimos encontrar lo que buscas.') }}</p>
+  <a href="/" class="btn btn-primary">← Volver al inicio</a>
+</div>
+{% endblock %}

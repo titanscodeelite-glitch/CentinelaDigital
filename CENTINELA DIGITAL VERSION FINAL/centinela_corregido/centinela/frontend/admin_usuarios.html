@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Usuarios - Centinela Digital{% endblock %}
+{% block nav_usuarios %}activo{% endblock %}
+{% block content %}
+<div class="container fade-in">
+  <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px">
+    <div>
+      <h2>Gestión de usuarios</h2>
+      <p>Administración de cuentas registradas en el sistema</p>
+    </div>
+    <button type="button" class="btn btn-primary" onclick="document.getElementById('form-usuario').style.display='block';this.style.display='none'">➕ Nuevo usuario</button>
+  </div>
+
+  <div class="card" id="form-usuario" style="display:none;margin-bottom:24px">
+    <div class="card-header"><h3>Crear usuario</h3></div>
+    <form method="POST" action="/usuarios/nuevo" autocomplete="off">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-row">
+        <div class="form-group"><label>Nombre completo</label><input name="nombre" class="form-control" maxlength="100" required></div>
+        <div class="form-group"><label>Correo electrónico</label><input type="email" name="correo" class="form-control" required></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Contraseña (mínimo 8 caracteres)</label><input type="password" name="password" class="form-control" minlength="8" autocomplete="new-password" required></div>
+        <div class="form-group"><label>Rol</label>
+          <select name="rol" class="form-control"><option value="user">Ciudadano</option><option value="admin">Administrador</option></select>
+        </div>
+      </div>
+      <button class="btn btn-primary">Crear usuario</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Nombre</th><th>Correo</th><th>Rol</th><th>Acciones</th></tr></thead>
+        <tbody>
+          {% if usuarios %}
+            {% for u in usuarios %}
+            <tr>
+              <td><strong>#{{ u.id }}</strong></td>
+              <td>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div class="avatar" style="width:32px;height:32px;font-size:12px;cursor:default">{{ (u.nombre or 'U')[0]|upper }}</div>
+                  {{ u.nombre }}{% if u.id == session.get('usuario_id') %} <span class="badge gris">Tú</span>{% endif %}
+                </div>
+              </td>
+              <td>{{ u.correo }}</td>
+              <td>{% if u.rol == 'admin' %}<span class="badge rojo">Administrador</span>{% else %}<span class="badge gris">Ciudadano</span>{% endif %}</td>
+              <td>
+                {% if u.id != session.get('usuario_id') %}
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <form method="POST" action="/usuarios/{{ u.id }}/rol" style="display:inline" onsubmit="return confirm('¿Cambiar el rol de este usuario?')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="rol" value="{{ 'user' if u.rol == 'admin' else 'admin' }}">
+                    <button class="btn btn-outline btn-sm" type="submit">{{ 'Quitar admin' if u.rol == 'admin' else 'Hacer admin' }}</button>
+                  </form>
+                  <form method="POST" action="/usuarios/{{ u.id }}/eliminar" style="display:inline" onsubmit="return confirm('¿Eliminar este usuario?')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-danger btn-sm" type="submit">Eliminar</button>
+                  </form>
+                </div>
+                {% else %}<span style="color:var(--texto-mut);font-size:13px">—</span>{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="5" style="text-align:center;padding:40px;color:var(--texto-mut)">Sin usuarios registrados.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

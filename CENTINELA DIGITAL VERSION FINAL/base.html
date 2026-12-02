@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Centinela Digital{% endblock %}</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+<style>
+:root{
+  --rojo:#8B0000; --rojo-osc:#6a0000; --rojo-claro:#a50000;
+  --fondo:#f7f8fa; --borde:#e5e7eb; --texto:#1f2937; --texto-mut:#6b7280;
+  --exito:#10b981; --aviso:#f59e0b; --peligro:#ef4444; --info:#3b82f6;
+  --sombra-sm:0 1px 3px rgba(0,0,0,.06);
+  --sombra-md:0 4px 14px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--fondo);color:var(--texto);min-height:100vh;display:flex;flex-direction:column;line-height:1.5}
+a{color:inherit}
+button,input,select,textarea{font-family:inherit}
+
+header{background:#fff;border-bottom:1px solid var(--borde);padding:12px 30px;display:flex;align-items:center;gap:22px;position:sticky;top:0;z-index:50;box-shadow:var(--sombra-sm)}
+.header-marca{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;flex-shrink:0}
+.marca-icono{width:40px;height:40px;border:2px solid var(--rojo);border-radius:10px;display:flex;align-items:center;justify-content:center;background:#fdf2f2;overflow:hidden}
+.marca-icono img{width:70%;height:70%;object-fit:contain;filter:brightness(0) saturate(100%) invert(14%) sepia(92%) saturate(6447%) hue-rotate(1deg) brightness(96%) contrast(118%)}
+.marca-txt h1{font-size:16px;font-weight:800;color:var(--rojo)}
+.marca-txt p{font-size:11px;color:var(--texto-mut)}
+.nav{display:flex;gap:2px;flex-grow:1;flex-wrap:wrap;align-items:center}
+.nav > a, .nav-group > a{padding:8px 14px;border-radius:8px;font-size:14px;font-weight:500;text-decoration:none;color:#4b5563;transition:.18s;white-space:nowrap;display:inline-flex;align-items:center;cursor:pointer}
+.nav > a:hover, .nav-group:hover > a{background:#fdf2f2;color:var(--rojo)}
+.nav > a.activo{background:var(--rojo);color:#fff}
+
+.nav > a.nav-destacado{
+  background: linear-gradient(135deg,#8B0000,#a50000);
+  color:#fff; font-weight:700; margin-left: 6px;
+}
+.nav > a.nav-destacado:hover{background: linear-gradient(135deg,#6a0000,#8B0000);color:#fff}
+.nav > a.nav-destacado.activo{background: linear-gradient(135deg,#6a0000,#8B0000);box-shadow: 0 4px 12px rgba(139,0,0,.3)}
+
+.nav-group{position:relative;display:inline-block}
+.nav-dropdown{position:absolute;top:calc(100% + 4px);left:0;background:#fff;border:1px solid var(--borde);border-radius:12px;box-shadow:var(--sombra-md);min-width:220px;padding:6px;opacity:0;visibility:hidden;transform:translateY(-6px);transition:.18s;z-index:100}
+.nav-group:hover .nav-dropdown, .nav-group:focus-within .nav-dropdown{opacity:1;visibility:visible;transform:translateY(0)}
+.nav-dropdown a{display:block;padding:9px 12px;border-radius:7px;font-size:13px;text-decoration:none;color:var(--texto)}
+.nav-dropdown a:hover{background:#fdf2f2;color:var(--rojo)}
+
+.header-der{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.buscador{display:flex;align-items:center;border:1px solid var(--borde);border-radius:20px;padding:6px 14px;background:#f9fafb;transition:.2s}
+.buscador:focus-within{border-color:var(--rojo);background:#fff}
+.buscador input{border:none;background:transparent;outline:none;font-size:13px;width:150px}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--rojo),var(--rojo-claro));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;cursor:pointer;border:2px solid #fff;box-shadow:var(--sombra-sm);text-decoration:none}
+.user-menu{position:relative}
+.dropdown{position:absolute;top:calc(100% + 8px);right:0;background:#fff;border:1px solid var(--borde);border-radius:12px;box-shadow:var(--sombra-md);min-width:200px;padding:6px;opacity:0;visibility:hidden;transform:translateY(-6px);transition:.18s;z-index:100}
+.user-menu:hover .dropdown, .user-menu:focus-within .dropdown{opacity:1;visibility:visible;transform:translateY(0)}
+.dropdown a{display:block;padding:9px 12px;border-radius:7px;font-size:13px;text-decoration:none;color:var(--texto)}
+.dropdown a:hover{background:#fdf2f2;color:var(--rojo)}
+.dropdown hr{border:none;border-top:1px solid var(--borde);margin:4px 0}
+
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid transparent;text-decoration:none;transition:.18s;white-space:nowrap}
+.btn-primary{background:var(--rojo);color:#fff}
+.btn-primary:hover{background:var(--rojo-osc);transform:translateY(-1px);box-shadow:var(--sombra-md)}
+.btn-outline{background:#fff;color:var(--rojo);border-color:var(--rojo)}
+.btn-outline:hover{background:#fdf2f2}
+.btn-ghost{background:transparent;color:#4b5563}
+.btn-ghost:hover{background:#f3f4f6}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-danger{background:var(--peligro);color:#fff}
+
+main{flex:1;width:100%}
+.container{max-width:1200px;margin:0 auto;padding:32px 30px}
+.page-header{margin-bottom:26px}
+.page-header h2{font-size:28px;font-weight:800;margin-bottom:6px}
+.page-header p{color:var(--texto-mut);font-size:15px}
+.page-header .acciones{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+
+.card{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:24px;box-shadow:var(--sombra-sm);transition:.2s}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px;flex-wrap:wrap}
+.card-header h3{font-size:17px;font-weight:700}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px}
+.stat-card{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:20px;display:flex;align-items:center;gap:14px;transition:.2s}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--sombra-md)}
+.stat-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.stat-icon.rojo{background:#fef2f2;color:var(--rojo)}
+.stat-icon.azul{background:#eff6ff;color:var(--info)}
+.stat-icon.verde{background:#ecfdf5;color:var(--exito)}
+.stat-icon.amarillo{background:#fffbeb;color:var(--aviso)}
+.stat-valor{font-size:24px;font-weight:800;line-height:1.1}
+.stat-label{font-size:13px;color:var(--texto-mut)}
+
+.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600}
+.badge.rojo{background:#fef2f2;color:var(--rojo)}
+.badge.verde{background:#ecfdf5;color:#047857}
+.badge.amarillo{background:#fffbeb;color:#b45309}
+.badge.azul{background:#eff6ff;color:#1d4ed8}
+.badge.gris{background:#f3f4f6;color:#4b5563}
+
+.table-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--borde)}
+table{width:100%;border-collapse:collapse;background:#fff}
+thead{background:#f9fafb}
+th{text-align:left;padding:12px 16px;font-size:12px;font-weight:700;text-transform:uppercase;color:var(--texto-mut);letter-spacing:.5px;border-bottom:1px solid var(--borde)}
+td{padding:14px 16px;font-size:14px;border-bottom:1px solid var(--borde)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#fafbfc}
+
+.form-group{margin-bottom:18px}
+.form-group label{display:block;font-size:12px;font-weight:700;color:var(--rojo);text-transform:uppercase;margin-bottom:6px;letter-spacing:.4px}
+.form-control{width:100%;padding:11px 14px;border:2px solid var(--borde);border-radius:9px;font-size:14px;outline:none;transition:.18s;background:#fff}
+.form-control:focus{border-color:var(--rojo);box-shadow:0 0 0 3px rgba(139,0,0,.08)}
+textarea.form-control{resize:vertical;min-height:110px}
+select.form-control{cursor:pointer}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+.timeline{position:relative;padding-left:30px}
+.timeline::before{content:'';position:absolute;left:9px;top:8px;bottom:8px;width:2px;background:var(--borde)}
+.timeline-item{position:relative;padding-bottom:22px}
+.timeline-item:last-child{padding-bottom:0}
+.timeline-item::before{content:'';position:absolute;left:-30px;top:4px;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--borde)}
+.timeline-item.completado::before{background:var(--rojo);border-color:var(--rojo)}
+.timeline-item h5{font-size:14px;font-weight:700;margin-bottom:2px}
+.timeline-item span{font-size:12px;color:var(--texto-mut)}
+
+.empty-state{text-align:center;padding:60px 20px;color:var(--texto-mut)}
+.empty-state .icono{font-size:48px;margin-bottom:12px;opacity:.5}
+.empty-state h4{font-size:16px;margin-bottom:6px;color:var(--texto)}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.grid-auto{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+
+/* FLASH */
+.flash{max-width:1200px;margin:16px auto 0;padding:0 30px}
+.flash-item{padding:12px 16px;border-radius:10px;font-size:13.5px;font-weight:600;margin-bottom:8px;border:1px solid transparent}
+.flash-exito{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
+.flash-error{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.flash-aviso{background:#fffbeb;color:#b45309;border-color:#fde68a}
+
+footer{background:#fff;border-top:1px solid var(--borde);padding:20px 30px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--texto-mut);flex-wrap:wrap;gap:15px}
+footer .footer-links{display:flex;gap:18px}
+footer a{color:var(--texto-mut);text-decoration:none}
+footer a:hover{color:var(--rojo)}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .4s ease}
+
+@media(max-width:1000px){
+  header{flex-wrap:wrap;padding:12px 16px;gap:12px}
+  .nav{order:3;width:100%;overflow-x:auto}
+  .buscador input{width:100px}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+  .container{padding:20px 16px}
+}
+/* Puente para que el menú no se cierre al mover el mouse */
+.nav-dropdown::before,.dropdown::before{content:'';position:absolute;left:0;right:0;top:-10px;height:10px}
+.nav-group.grupo-activo > a{background:#fdf2f2;color:var(--rojo);font-weight:700}
+.nav-dropdown a:focus-visible,.nav > a:focus-visible,.btn:focus-visible,.form-control:focus-visible{outline:3px solid #fca5a5;outline-offset:2px}
+/* Botón de salida rápida (seguridad de la persona que reporta) */
+.salida-rapida{position:fixed;right:16px;bottom:16px;z-index:200;background:#111827;color:#fff;border:none;border-radius:24px;padding:10px 16px;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.salida-rapida:hover{background:#000}
+@media(max-width:1000px){
+  .nav{overflow:visible}
+  .nav-group{display:block;width:100%}
+  .nav-group .nav-dropdown{position:static;opacity:1;visibility:visible;transform:none;box-shadow:none;border:none;display:none;min-width:0;padding:0 0 0 12px}
+  .nav-group.abierto .nav-dropdown{display:block}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+<header>
+  <a href="/" class="header-marca">
+    <div class="marca-icono"><img src="{{ url_for('static', filename='img/logo.webp') }}" alt="Logo"></div>
+    <div class="marca-txt"><h1>Centinela Digital</h1><p>Portal ciudadano</p></div>
+  </a>
+  <nav class="nav">
+    <a href="/" class="{% block nav_inicio %}{% endblock %}">Inicio</a>
+    <a href="/nuevo-reporte" class="{% block nav_nuevo %}{% endblock %}">Reportar</a>
+    <a href="/mis-reportes" class="{% block nav_mis %}{% endblock %}">Mis reportes</a>
+    {% if session.get('rol') == 'admin' %}
+    <a href="/panel" class="{% block nav_panel %}{% endblock %}">Panel</a>
+    {% set en_gestion = request.path.startswith(('/casos','/caso/','/nuevo-caso','/evaluaciones','/instituciones','/institucion/','/canalizaciones','/cierres','/mensajes','/evidencias','/seguimientos','/usuarios','/zonas')) %}
+    <div class="nav-group{% if en_gestion %} grupo-activo{% endif %}">
+      <a tabindex="0" role="button" aria-haspopup="true" onclick="this.parentElement.classList.toggle('abierto');return false">Gestión ▾</a>
+      <div class="nav-dropdown">
+        <a href="/casos">📁 Casos</a>
+        <a href="/nuevo-caso">➕ Nuevo caso</a>
+        <a href="/evaluaciones">📊 Evaluaciones</a>
+        <a href="/evaluaciones/nueva">➕ Nueva evaluación</a>
+        <a href="/instituciones">🏛️ Instituciones</a>
+        <a href="/canalizaciones">📨 Canalizaciones</a>
+        <a href="/cierres">✅ Cierres</a>
+        <a href="/mensajes">💬 Mensajes</a>
+        <a href="/evidencias">📎 Evidencias</a>
+        <a href="/seguimientos">📈 Seguimientos</a>
+        <a href="/usuarios">👥 Usuarios</a>
+        <a href="/zonas">🗺️ Zonas de riesgo</a>
+      </div>
+    </div>
+    {% endif %}
+    <a href="/estadisticas" class="{% block nav_stats %}{% endblock %}">Estadísticas</a>
+    <a href="/nosotros" class="nav-destacado {% block nav_nosotros %}{% endblock %}">Nosotros</a>
+  </nav>
+  <div class="header-der">
+    {% if session.get('usuario_id') %}
+    <form class="buscador" action="/buscar" method="get" role="search"><span aria-hidden="true">🔍</span><input type="search" name="q" placeholder="Buscar reportes…" aria-label="Buscar reportes" maxlength="100" value="{{ request.args.get('q','') if request.path=='/buscar' else '' }}"></form>
+    {% endif %}
+    {% if session.get('usuario_id') %}
+    <div class="user-menu">
+      <a href="/perfil" class="avatar">{{ (session.get('nombre') or 'U')[0]|upper }}</a>
+      <div class="dropdown">
+        <a href="/perfil">👤 Mi perfil</a>
+        <a href="/mis-reportes">📋 Mis reportes</a>
+        {% if session.get('rol') == 'admin' %}<a href="/panel">⚙️ Panel admin</a>{% endif %}
+        <hr>
+        <a href="/logout">🚪 Cerrar sesión</a>
+      </div>
+    </div>
+    {% else %}
+    <a href="/login" class="btn btn-outline">Iniciar sesión</a>
+    <a href="/registro" class="btn btn-primary">Registrarse</a>
+    {% endif %}
+  </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash">
+    {% for cat, msg in messages %}
+    <div class="flash-item flash-{{ 'exito' if cat == 'exito' else ('aviso' if cat == 'aviso' else 'error') }}">{{ msg }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<main>{% block content %}{% endblock %}</main>
+<footer>
+  <div><strong style="color:#8B0000">Centinela Digital</strong> &bull; Todos los derechos reservados</div>
+  <div class="footer-links">
+    <a href="/privacidad">Aviso de privacidad</a>
+    <a href="/nosotros">Nosotros</a>
+    <a href="/nosotros#faq">Contacto</a>
+    <a href="/nosotros#faq">Ayuda</a>
+  </div>
+</footer>
+<button type="button" class="salida-rapida" onclick="salidaRapida()" title="Sale de la página al instante (o pulsa Esc tres veces)">⚠ Salida rápida</button>
+<script>
+// Agrega el token CSRF a cualquier formulario POST que no lo traiga
+(function(){
+  var token='{{ csrf_token() }}';
+  document.querySelectorAll('form').forEach(function(f){
+    if((f.method||'').toLowerCase()==='post' && !f.querySelector('input[name="csrf_token"]')){
+      var i=document.createElement('input'); i.type='hidden'; i.name='csrf_token'; i.value=token; f.appendChild(i);
+    }
+  });
+})();
+// Salida rápida: botón o Esc x3
+function salidaRapida(){ window.location.replace('https://www.google.com'); }
+(function(){ var n=0,t; document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ n++; clearTimeout(t); t=setTimeout(function(){n=0},1500); if(n>=3) salidaRapida(); } }); })();
+// Los avisos se ocultan solos
+setTimeout(function(){ document.querySelectorAll('.flash-item').forEach(function(e){ e.style.transition='opacity .5s'; e.style.opacity='0'; setTimeout(function(){e.remove()},500); }); },8000);
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
