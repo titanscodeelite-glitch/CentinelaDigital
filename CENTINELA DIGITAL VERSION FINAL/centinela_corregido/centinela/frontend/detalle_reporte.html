@@ -71,13 +71,15 @@
         </div>
       </div>
       {% endif %}
+      
+      <!-- EVIDENCIAS DEL CIUDADANO -->
       <div class="card">
-        <div class="card-header"><h3>📎 Evidencia adjunta</h3></div>
+        <div class="card-header"><h3>📎 Evidencias adjuntas</h3></div>
         {% if evidencias %}
           {% for e in evidencias %}
           <div style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--borde);border-radius:8px;margin-bottom:8px;font-size:13px">
             📄 {{ e.tipo_evidencia }}
-            {% if e.ruta_archivo %}<a href="/evidencia/{{ e.id }}" target="_blank" rel="noopener noreferrer" style="margin-left:auto;color:var(--rojo);font-weight:600">Ver</a>{% endif %}
+            {% if e.ruta_archivo %}<a href="/evidencia/{{ e.id }}" target="_blank" rel="noopener noreferrer" style="margin-left:auto;color:var(--rojo);font-weight:600">Ver mi archivo</a>{% endif %}
           </div>
           {% endfor %}
         {% else %}
