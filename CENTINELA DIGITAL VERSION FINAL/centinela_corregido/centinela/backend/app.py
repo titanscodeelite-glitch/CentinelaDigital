@@ -44,11 +44,11 @@ app.config.update(
     SESSION_COOKIE_SAMESITE='Lax',
     SESSION_COOKIE_SECURE=False,
     PERMANENT_SESSION_LIFETIME=timedelta(hours=4),
-    DEBUG=False # Lo apagamos para que no muestre errores internos al usuario
+    DEBUG=True
 )
 
 # ---------------------------------------------------------------------------
-# BASE DE DATOS (Control de errores)
+# BASE DE DATOS
 # ---------------------------------------------------------------------------
 @contextmanager
 def db():
@@ -233,7 +233,7 @@ def login():
             with db() as c:
                 c.execute("SELECT * FROM usuarios WHERE correo=%s", (correo,))
                 u = c.fetchone()
-                # Si el usuario existe, comparamos la contraseña (texto plano por ahora)
+                # Validación de contraseña (Texto plano)
                 valido = (u['password'] == password) if u else False
                 
             if valido:
@@ -242,9 +242,15 @@ def login():
                 session['usuario_id'] = u['id']
                 session['nombre'] = u['nombre']
                 session['rol'] = u.get('rol') or 'user'
+                
+                # --- MENSAJE DE BIENVENIDA ---
+                flash(f'¡BIENVENIDO, {u["nombre"].upper()}! Nos alegra tenerte de vuelta.', 'exito')
+                
                 if destino:
                     return redirect(destino)
-                return redirect(url_for('panel_reportes') if session['rol'] == 'admin' else url_for('mis_reportes'))
+                
+                # --- REDIRECCIÓN AL INICIO ---
+                return redirect(url_for('inicio'))
                 
             return render_template('login.html', destino=destino, error='Correo o contraseña incorrectos')
             
@@ -682,7 +688,6 @@ def estadisticas():
         datos_riesgo = [{'nivel_riesgo': 'Baja', 'total': 0}]
         datos_estados = [{'estatus_caso': 'Abierto', 'total': 0}]
     return render_template('estadisticas.html', total_reportes=t['reportes'], total_usuarios=t['usuarios'], total_instituciones=t['instituciones'], cerrados=t['cerrados'], datos_riesgo=datos_riesgo, datos_estados=datos_estados, total_casos=1)
-
 
 # ---------------------------------------------------------------------------
 # ERRORES
