@@ -233,7 +233,6 @@ def login():
             with db() as c:
                 c.execute("SELECT * FROM usuarios WHERE correo=%s", (correo,))
                 u = c.fetchone()
-                # Validación de contraseña (Texto plano)
                 valido = (u['password'] == password) if u else False
                 
             if valido:
@@ -243,13 +242,10 @@ def login():
                 session['nombre'] = u['nombre']
                 session['rol'] = u.get('rol') or 'user'
                 
-                # --- MENSAJE DE BIENVENIDA ---
                 flash(f'¡BIENVENIDO, {u["nombre"].upper()}! Nos alegra tenerte de vuelta.', 'exito')
                 
                 if destino:
                     return redirect(destino)
-                
-                # --- REDIRECCIÓN AL INICIO ---
                 return redirect(url_for('inicio'))
                 
             return render_template('login.html', destino=destino, error='Correo o contraseña incorrectos')
@@ -280,14 +276,22 @@ def registro():
             with db() as c:
                 c.execute("INSERT INTO usuarios (nombre, correo, password, rol) VALUES (%s,%s,%s,'user')",
                           (nombre, correo, password))
+                nuevo_id = c.lastrowid
         except pymysql.err.IntegrityError:
             return render_template('registro.html', error='Ese correo ya está registrado.')
         except Exception as e:
             app.logger.error(f"Error en Registro: {e}")
             return render_template('registro.html', error='Error al conectar con la base de datos.')
             
-        flash('Cuenta creada. Ya puedes iniciar sesión.', 'exito')
-        return redirect(url_for('login'))
+        # --- LOGIN AUTOMÁTICO ---
+        session.clear()
+        session.permanent = True
+        session['usuario_id'] = nuevo_id
+        session['nombre'] = nombre
+        session['rol'] = 'user'
+        
+        flash(f'¡BIENVENIDO, {nombre.upper()}! Tu cuenta ha sido creada con éxito.', 'exito')
+        return redirect(url_for('inicio'))
     return render_template('registro.html')
 
 
