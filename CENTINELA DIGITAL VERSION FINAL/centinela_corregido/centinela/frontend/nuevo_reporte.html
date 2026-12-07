@@ -24,7 +24,8 @@
   </div>
   <div class="grid-2">
     <div class="card">
-      <form method="POST" action="/nuevo-reporte">
+      <!-- EL ENCTYPE ES OBLIGATORIO PARA SUBIR ARCHIVOS -->
+      <form method="POST" action="/nuevo-reporte" enctype="multipart/form-data">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-row">
           <div class="form-group">
@@ -65,12 +66,14 @@
             <button type="button" class="btn btn-outline" onclick="usarGPS(this)">📍 GPS</button>
           </div>
         </div>
+
+        <!-- CAMPO PARA ADJUNTAR ARCHIVOS -->
         <div class="form-group">
-          <label>Nota importante</label>
-          <p style="font-size:13px;color:var(--texto-mut);background:#f9fafb;padding:10px 12px;border-radius:8px;border-left:3px solid var(--rojo)">
-            Después de crear el reporte, un administrador podrá adjuntar archivos de evidencia al caso correspondiente.
-          </p>
+          <label>Adjuntar evidencias (Fotos, PDFs o Videos)</label>
+          <input type="file" name="archivos_evidencia" class="form-control" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.doc,.docx,.mp4,.mov" style="padding:8px; background:#f9fafb;">
+          <p style="font-size:12px; color:var(--texto-mut); margin-top:6px;">Puedes seleccionar varios archivos a la vez (Máx. 16MB en total).</p>
         </div>
+
         <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;font-size:15px">🛡️ Enviar reporte</button>
       </form>
     </div>
@@ -78,7 +81,7 @@
       <div class="card" style="margin-bottom:20px">
         <h3 style="font-size:16px;margin-bottom:14px">💡 Recomendaciones</h3>
         <div class="tip-item"><div><strong>Sé específico</strong>Incluye fechas, lugares y personas involucradas si las conoces.</div></div>
-        <div class="tip-item"><div><strong>Adjunta evidencia</strong>Fotos o documentos pueden agregarse después desde el caso.</div></div>
+        <div class="tip-item"><div><strong>Adjunta evidencia</strong>Fotos, audios o documentos que demuestren lo sucedido.</div></div>
         <div class="tip-item"><div><strong>Tu seguridad primero</strong>No pongas en riesgo tu integridad al recabar información.</div></div>
       </div>
       <div class="card" style="background:linear-gradient(135deg,#fff 0%,#fdf2f2 100%);border-color:#fecaca">
