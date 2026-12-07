@@ -141,6 +141,36 @@ footer a:hover{color:var(--rojo)}
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .fade-in{animation:fadeIn .4s ease}
 
+/* Estilos para el botón de alerta inmediata */
+.alerta-inmediata {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 200;
+  background: #dc2626;
+  color: #fff;
+  border: none;
+  border-radius: 24px;
+  padding: 12px 20px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(220, 38, 38, 0.5);
+  animation: pulse 2s infinite;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: inherit;
+}
+.alerta-inmediata:hover {
+  background: #b91c1c;
+}
+@keyframes pulse {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+  70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(220, 38, 38, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+}
+
 @media(max-width:1000px){
   header{flex-wrap:wrap;padding:12px 16px;gap:12px}
   .nav{order:3;width:100%;overflow-x:auto}
@@ -149,11 +179,9 @@ footer a:hover{color:var(--rojo)}
   .form-row{grid-template-columns:1fr}
   .container{padding:20px 16px}
 }
-/* Puente para que el menú no se cierre al mover el mouse */
 .nav-dropdown::before,.dropdown::before{content:'';position:absolute;left:0;right:0;top:-10px;height:10px}
 .nav-group.grupo-activo > a{background:#fdf2f2;color:var(--rojo);font-weight:700}
 .nav-dropdown a:focus-visible,.nav > a:focus-visible,.btn:focus-visible,.form-control:focus-visible{outline:3px solid #fca5a5;outline-offset:2px}
-/* Botón de salida rápida (seguridad de la persona que reporta) */
 .salida-rapida{position:fixed;right:16px;bottom:16px;z-index:200;background:#111827;color:#fff;border:none;border-radius:24px;padding:10px 16px;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 .salida-rapida:hover{background:#000}
 @media(max-width:1000px){
@@ -242,6 +270,12 @@ footer a:hover{color:var(--rojo)}
     <a href="/nosotros#faq">Ayuda</a>
   </div>
 </footer>
+
+<!-- BOTÓN DE ALERTA INMEDIATA FLOTANTE -->
+<button type="button" class="alerta-inmediata" onclick="alertaInmediata()" title="Peligro inminente">
+  🚨 Alerta Inmediata
+</button>
+
 <button type="button" class="salida-rapida" onclick="salidaRapida()" title="Sale de la página al instante (o pulsa Esc tres veces)">⚠ Salida rápida</button>
 <script>
 // Agrega el token CSRF a cualquier formulario POST que no lo traiga
@@ -258,6 +292,16 @@ function salidaRapida(){ window.location.replace('https://www.google.com'); }
 (function(){ var n=0,t; document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ n++; clearTimeout(t); t=setTimeout(function(){n=0},1500); if(n>=3) salidaRapida(); } }); })();
 // Los avisos se ocultan solos
 setTimeout(function(){ document.querySelectorAll('.flash-item').forEach(function(e){ e.style.transition='opacity .5s'; e.style.opacity='0'; setTimeout(function(){e.remove()},500); }); },8000);
+
+// Función del Botón de Alerta Inmediata
+function alertaInmediata() {
+    const opcion = confirm("⚠️ ¿ESTÁS EN PELIGRO AHORA MISMO?\n\nAceptar = Llamar al 911\nCancelar = Ver más opciones de ayuda");
+    if (opcion) {
+        window.location.href = "tel:911";
+    } else {
+        alert("📞 Otras líneas de ayuda:\n\n• 089 Denuncia Anónima\n• 800 108 4053 Línea Mujer\n\nSi estás en peligro, no dudes en llamar.");
+    }
+}
 </script>
 {% block extra_js %}{% endblock %}
 </body>
