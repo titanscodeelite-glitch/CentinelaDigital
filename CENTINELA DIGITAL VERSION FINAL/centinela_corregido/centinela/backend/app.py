@@ -456,9 +456,27 @@ def nuevo_caso():
         return redirect(url_for('detalle_caso', cid=nuevo_id))
 
     with db() as c:
+        # 1. Reportes que aún no tienen caso
         c.execute("SELECT * FROM reportes r WHERE NOT EXISTS (SELECT 1 FROM casos ca WHERE ca.reporte_id = r.id) ORDER BY r.id DESC")
         reportes_sin_caso = c.fetchall()
-    return render_template('nuevo_caso.html', reportes_sin_caso=reportes_sin_caso, sel=request.args.get('reporte_id', type=int))
+
+        # 2. Casos recientes
+        c.execute("""SELECT ca.*, r.incidente FROM casos ca 
+                     JOIN reportes r ON r.id = ca.reporte_id 
+                     ORDER BY ca.id DESC LIMIT 5""")
+        casos_recientes = c.fetchall()
+
+        # 3. Reportes sin evaluar
+        c.execute("""SELECT r.* FROM reportes r 
+                     WHERE NOT EXISTS (SELECT 1 FROM evaluaciones e WHERE e.reporte_id = r.id) 
+                     ORDER BY r.id DESC LIMIT 5""")
+        reportes_sin_evaluar = c.fetchall()
+
+    return render_template('nuevo_caso.html', 
+                           reportes_sin_caso=reportes_sin_caso, 
+                           casos_recientes=casos_recientes,
+                           reportes_sin_evaluar=reportes_sin_evaluar,
+                           sel=request.args.get('reporte_id', type=int))
 
 
 @app.route('/caso/<int:cid>')
