@@ -61,6 +61,7 @@
           <div class="timeline-item {% if reporte.estatus_caso == 'Cerrado' %}completado{% endif %}"><h5>Cierre del caso</h5><span>{{ 'Cerrado' if reporte.estatus_caso == 'Cerrado' else '—' }}</span></div>
         </div>
       </div>
+      
       {% if es_admin %}
       <div class="card" style="margin-bottom:20px">
         <div class="card-header"><h3>⚙️ Acciones del administrador</h3></div>
@@ -72,7 +73,39 @@
       </div>
       {% endif %}
       
-      <!-- EVIDENCIAS DEL CIUDADANO -->
+      <!-- TARJETA DE RESEÑA Y CIERRE PARA EL CIUDADANO -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header"><h3>⭐ Reseña del Servicio</h3></div>
+        
+        {% if cierre %}
+          <div style="padding:16px;background:#ecfdf5;border-radius:10px;border-left:4px solid #10b981">
+            <strong style="color:#047857; font-size: 15px;">¡Caso cerrado exitosamente!</strong>
+            <p style="margin-top:8px; font-size:13px;color:#374151">
+              Tu calificación: <strong>{{ cierre.calificacion_satisfaccion }} / 5</strong>
+            </p>
+            <p style="font-size:13px;color:#374151; font-style: italic; margin-top: 5px;">
+              "{{ cierre.lecciones_aprendidas }}"
+            </p>
+          </div>
+        {% elif reporte.caso_id and reporte.estatus_caso != 'Cerrado' %}
+          <form method="POST" action="/caso/{{ reporte.caso_id }}/cerrar">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+              <label>Calificación de satisfacción (1-5)</label>
+              <input type="number" name="calificacion" min="1" max="5" class="form-control" placeholder="Ej. 5" required>
+            </div>
+            <div class="form-group">
+              <label>¿Qué nos puedes decir del servicio?</label>
+              <textarea name="lecciones" class="form-control" placeholder="Escribe aquí tu experiencia o comentarios..." required></textarea>
+            </div>
+            <button class="btn btn-primary" style="width: 100%; justify-content: center;">Enviar reseña y cerrar caso</button>
+          </form>
+        {% else %}
+          <p class="empty-state" style="padding:20px; font-size: 13px; text-align: center;">Aún no puedes calificar este servicio porque el caso sigue en proceso.</p>
+        {% endif %}
+      </div>
+
+      <!-- EVIDENCIAS -->
       <div class="card">
         <div class="card-header"><h3>📎 Evidencias adjuntas</h3></div>
         {% if evidencias %}
