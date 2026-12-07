@@ -321,11 +321,32 @@ def nuevo_reporte():
             return redirect(url_for('nuevo_reporte'))
             
         with db() as c:
+            # 1. Insertar el reporte
             c.execute("""INSERT INTO reportes
                          (incidente, categoria, fecha_incidente, ubicacion, urgencia_reportada, usuario_id)
                          VALUES (%s,%s,%s,%s,%s,%s)""",
                       (incidente, categoria, fecha_inc.isoformat(), ubicacion, urgencia, session['usuario_id']))
-        flash('Reporte registrado correctamente.', 'exito')
+            reporte_id = c.lastrowid
+            
+            # 2. Crear un caso automáticamente para que la evidencia tenga dónde guardarse
+            c.execute("INSERT INTO casos (reporte_id, responsable, estatus_caso) VALUES (%s, 'Por asignar', 'Abierto')", (reporte_id,))
+            caso_id = c.lastrowid
+            
+            # 3. Procesar y guardar los archivos adjuntos
+            archivos = request.files.getlist('archivos_evidencia')
+            for archivo in archivos:
+                if archivo and archivo.filename != '':
+                    ext = os.path.splitext(archivo.filename)[1].lower().lstrip('.')
+                    if ext in ALLOWED_EXT:
+                        nombre_archivo = f"{uuid.uuid4().hex[:12]}_{secure_filename(archivo.filename)}"
+                        archivo.save(os.path.join(UPLOAD_DIR, nombre_archivo))
+                        
+                        c.execute("""INSERT INTO documentos_evidencia 
+                                     (caso_id, ruta_archivo, tipo_evidencia) 
+                                     VALUES (%s, %s, %s)""", 
+                                  (caso_id, nombre_archivo, 'Evidencia del ciudadano'))
+                        
+        flash('Reporte registrado correctamente con sus evidencias.', 'exito')
         return redirect(url_for('mis_reportes'))
     return render_template('nuevo_reporte.html', hoy=date.today().isoformat())
 
@@ -611,10 +632,22 @@ def evidencias():
 @login_required
 def ver_evidencia(eid):
     with db() as c:
-        c.execute("SELECT ruta_archivo FROM documentos_evidencia WHERE id=%s", (eid,))
+        c.execute("""SELECT d.ruta_archivo, r.usuario_id FROM documentos_evidencia d
+                     JOIN casos ca ON ca.id = d.caso_id
+                     JOIN reportes r ON r.id = ca.reporte_id
+                     WHERE d.id=%s""", (eid,))
         fila = c.fetchone()
-    if fila and os.path.isfile(os.path.join(UPLOAD_DIR, fila['ruta_archivo'])):
-        return send_from_directory(UPLOAD_DIR, fila['ruta_archivo'])
+    
+    if not fila:
+        abort(404)
+        
+    es_admin = session.get('rol') == 'admin'
+    es_dueno = (fila['usuario_id'] == session['usuario_id'])
+    
+    if es_admin or es_dueno:
+        if os.path.isfile(os.path.join(UPLOAD_DIR, fila['ruta_archivo'])):
+            return send_from_directory(UPLOAD_DIR, fila['ruta_archivo'])
+            
     abort(404)
 
 
