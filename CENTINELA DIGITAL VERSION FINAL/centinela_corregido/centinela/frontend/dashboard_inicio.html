@@ -40,50 +40,65 @@
 }
 </style>
 {% endblock %}
+
 {% block content %}
-<section class="hero fade-in">
-  <div class="hero-texto">
-    <h2>Tu voz también construye un <span>entorno más seguro</span></h2>
-    <p>Reporta de manera fácil y segura cualquier situación de violencia en tu comunidad. Tu denuncia cuenta, tu voz protege.</p>
-    <div class="hero-botones">
-      <a href="/nuevo-reporte" class="btn-denuncia">🛡️ Registrar una denuncia →</a>
-      {% if not session.get('usuario_id') %}
-        <a href="/registro" class="btn btn-outline">Crear cuenta</a>
-      {% else %}
-        <a href="/mis-reportes" class="btn btn-outline">Ver mis reportes</a>
-      {% endif %}
+<div class="container fade-in">
+  
+  <!-- BANNER DE BIENVENIDA -->
+  {% if session.get('usuario_id') %}
+  <div style="background: linear-gradient(135deg, #8B0000 0%, #a50000 100%); color: white; padding: 20px 30px; border-radius: 12px; margin-bottom: 30px; display: flex; align-items: center; gap: 15px; box-shadow: 0 8px 20px rgba(139,0,0,0.2);">
+    <div style="font-size: 40px;">👋</div>
+    <div>
+      <h2 style="margin: 0; font-size: 24px; font-weight: 800;">¡BIENVENIDO, {{ session.get('nombre').upper() }}!</h2>
+      <p style="margin: 5px 0 0 0; opacity: 0.9; font-size: 15px;">Tu cuenta está activa. ¿Qué te gustaría hacer hoy?</p>
     </div>
   </div>
-  <div class="hero-imagen">
-    <img src="{{ url_for('static', filename='img/imagen1.jpg') }}" alt="Centinela Digital" onerror="this.parentElement.textContent='🛡️';">
-  </div>
-</section>
+  {% endif %}
 
-<div class="barra-confianza">
-  <div class="conf-item"><div class="conf-icon">📋</div><div><div class="conf-num">{{ total_reportes|default(0) }}</div><div class="conf-lbl">Reportes ciudadanos registrados</div></div></div>
-  <div class="conf-item"><div class="conf-icon">🏛️</div><div><div class="conf-num">{{ total_instituciones|default(0) }}</div><div class="conf-lbl">Instituciones aliadas</div></div></div>
-  <div class="conf-item"><div class="conf-icon">✅</div><div><div class="conf-num">{{ cerrados|default(0) }}</div><div class="conf-lbl">Casos cerrados con éxito</div></div></div>
-</div>
-
-<div class="seccion-funciones">
-  <div class="tarjeta-carac"><div class="caja-icono">📝</div><h4>Denuncia fácil</h4><p>Completa el formulario en pocos minutos</p></div>
-  <div class="tarjeta-carac"><div class="caja-icono">📍</div><h4>Ubicación precisa</h4><p>Comparte la ubicación del incidente con GPS</p></div>
-  <div class="tarjeta-carac"><div class="caja-icono">🔒</div><h4>Seguro y confidencial</h4><p>Tus datos están protegidos siempre</p></div>
-  <div class="tarjeta-carac"><div class="caja-icono">📈</div><h4>Seguimiento en tiempo real</h4><p>Consulta el estado de tu reporte en todo momento</p></div>
-</div>
-
-<section class="seccion-info">
-  <div>
-    <h3>La violencia también deja huellas que no se ven</h3>
-    <p>El estrés prolongado puede alterar el sueño, el ritmo del corazón y la salud emocional, incluso cuando no hay lesiones visibles. Informarte es el primer paso para prevenir y para pedir ayuda a tiempo.</p>
-    <p class="info-emerg">Si estás en peligro ahora mismo: <span class="badge rojo">911 Emergencias</span> <span class="badge rojo">089 Denuncia anónima</span></p>
-    <div class="info-acciones">
-      <a href="{{ url_for('static', filename='img/imagen.jpg') }}" target="_blank" rel="noopener" class="btn btn-outline">Abrir la infografía completa</a>
-      <a href="{{ url_for('static', filename='docs/investigacion_estres_cronico.pdf') }}" target="_blank" rel="noopener" class="btn btn-primary">📄 Leer investigación completa (PDF)</a>
+  <section class="hero">
+    <div class="hero-texto">
+      <h2>Tu voz también construye un <span>entorno más seguro</span></h2>
+      <p>Reporta de manera fácil y segura cualquier situación de violencia en tu comunidad. Tu denuncia cuenta, tu voz protege.</p>
+      <div class="hero-botones">
+        <a href="/nuevo-reporte" class="btn-denuncia">🛡️ Registrar una denuncia →</a>
+        {% if not session.get('usuario_id') %}
+          <a href="/registro" class="btn btn-outline">Crear cuenta</a>
+        {% else %}
+          <a href="/mis-reportes" class="btn btn-outline">Ver mis reportes</a>
+        {% endif %}
+      </div>
     </div>
+    <div class="hero-imagen">
+      <img src="{{ url_for('static', filename='img/imagen1.jpg') }}" alt="Centinela Digital" onerror="this.parentElement.textContent='🛡️';">
+    </div>
+  </section>
+
+  <div class="barra-confianza">
+    <div class="conf-item"><div class="conf-icon">📋</div><div><div class="conf-num">{{ total_reportes|default(0) }}</div><div class="conf-lbl">Reportes ciudadanos registrados</div></div></div>
+    <div class="conf-item"><div class="conf-icon">🏛️</div><div><div class="conf-num">{{ total_instituciones|default(0) }}</div><div class="conf-lbl">Instituciones aliadas</div></div></div>
+    <div class="conf-item"><div class="conf-icon">✅</div><div><div class="conf-num">{{ cerrados|default(0) }}</div><div class="conf-lbl">Casos cerrados con éxito</div></div></div>
   </div>
-  <a class="info-img" href="{{ url_for('static', filename='img/imagen.jpg') }}" target="_blank" rel="noopener">
-    <img src="{{ url_for('static', filename='img/imagen.jpg') }}" alt="Infografía: impacto fisiológico y anatómico como consecuencia de situaciones de violencia" loading="lazy">
-  </a>
-</section>
+
+  <div class="seccion-funciones">
+    <div class="tarjeta-carac"><div class="caja-icono">📝</div><h4>Denuncia fácil</h4><p>Completa el formulario en pocos minutos</p></div>
+    <div class="tarjeta-carac"><div class="caja-icono">📍</div><h4>Ubicación precisa</h4><p>Comparte la ubicación del incidente con GPS</p></div>
+    <div class="tarjeta-carac"><div class="caja-icono">🔒</div><h4>Seguro y confidencial</h4><p>Tus datos están protegidos siempre</p></div>
+    <div class="tarjeta-carac"><div class="caja-icono">📈</div><h4>Seguimiento en tiempo real</h4><p>Consulta el estado de tu reporte en todo momento</p></div>
+  </div>
+
+  <section class="seccion-info">
+    <div>
+      <h3>La violencia también deja huellas que no se ven</h3>
+      <p>El estrés prolongado puede alterar el sueño, el ritmo del corazón y la salud emocional, incluso cuando no hay lesiones visibles. Informarte es el primer paso para prevenir y para pedir ayuda a tiempo.</p>
+      <p class="info-emerg">Si estás en peligro ahora mismo: <span class="badge rojo">911 Emergencias</span> <span class="badge rojo">089 Denuncia anónima</span></p>
+      <div class="info-acciones">
+        <a href="{{ url_for('static', filename='img/imagen.jpg') }}" target="_blank" rel="noopener" class="btn btn-outline">Abrir la infografía completa</a>
+        <a href="{{ url_for('static', filename='docs/investigacion_estres_cronico.pdf') }}" target="_blank" rel="noopener" class="btn btn-primary">📄 Leer investigación completa (PDF)</a>
+      </div>
+    </div>
+    <a class="info-img" href="{{ url_for('static', filename='img/imagen.jpg') }}" target="_blank" rel="noopener">
+      <img src="{{ url_for('static', filename='img/imagen.jpg') }}" alt="Infografía: impacto fisiológico y anatómico como consecuencia de situaciones de violencia" loading="lazy">
+    </a>
+  </section>
+</div>
 {% endblock %}
