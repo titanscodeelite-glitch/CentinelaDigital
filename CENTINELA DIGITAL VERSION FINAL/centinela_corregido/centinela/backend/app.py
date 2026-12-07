@@ -38,21 +38,26 @@ MIN_PASSWORD = 8
 
 app = Flask(__name__, template_folder=FRONTEND_DIR, static_folder=STATIC_DIR)
 app.config.update(
-    SECRET_KEY='6a3f2b9c8d4e1f7a0b5c2d9e6f3a8b1c4d7e0f2a5b8c1d4e7f0a3b6c9d2e5f8a',
+    SECRET_KEY=os.getenv('SECRET_KEY', '6a3f2b9c8d4e1f7a0b5c2d9e6f3a8b1c4d7e0f2a5b8c1d4e7f0a3b6c9d2e5f8a'),
     MAX_CONTENT_LENGTH=16 * 1024 * 1024,
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE='Lax',
     SESSION_COOKIE_SECURE=False,
     PERMANENT_SESSION_LIFETIME=timedelta(hours=4),
-    DEBUG=True
+    DEBUG=False # Lo apagamos para que no muestre errores internos al usuario
 )
 
 # ---------------------------------------------------------------------------
-# BASE DE DATOS
+# BASE DE DATOS (Control de errores)
 # ---------------------------------------------------------------------------
 @contextmanager
 def db():
-    conexion = obtener_conexion()
+    try:
+        conexion = obtener_conexion()
+    except Exception as e:
+        app.logger.error(f"Error crítico de conexión a la BD: {e}")
+        raise Exception("No se pudo conectar a la base de datos de Aiven.")
+        
     try:
         with conexion.cursor() as cursor:
             yield cursor
@@ -212,34 +217,41 @@ def privacidad():
 
 
 # ---------------------------------------------------------------------------
-# AUTENTICACIÓN (CON CONTRASEÑA EN TEXTO PLANO)
+# AUTENTICACIÓN
 # ---------------------------------------------------------------------------
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if session.get('usuario_id'):
         return redirect(url_for('inicio'))
     destino = _destino_seguro(request.values.get('next'))
+    
     if request.method == 'POST':
         correo = _texto('correo', 150).lower()
         password = request.form.get('password', '')
         
-        with db() as c:
-            c.execute("SELECT * FROM usuarios WHERE correo=%s", (correo,))
-            u = c.fetchone()
-            # Aquí comparamos la contraseña tal cual viene de la BD
-            valido = (u['password'] == password) if u else False
+        try:
+            with db() as c:
+                c.execute("SELECT * FROM usuarios WHERE correo=%s", (correo,))
+                u = c.fetchone()
+                # Si el usuario existe, comparamos la contraseña (texto plano por ahora)
+                valido = (u['password'] == password) if u else False
                 
-        if valido:
-            session.clear()
-            session.permanent = True
-            session['usuario_id'] = u['id']
-            session['nombre'] = u['nombre']
-            session['rol'] = u.get('rol') or 'user'
-            if destino:
-                return redirect(destino)
-            return redirect(url_for('panel_reportes') if session['rol'] == 'admin' else url_for('mis_reportes'))
+            if valido:
+                session.clear()
+                session.permanent = True
+                session['usuario_id'] = u['id']
+                session['nombre'] = u['nombre']
+                session['rol'] = u.get('rol') or 'user'
+                if destino:
+                    return redirect(destino)
+                return redirect(url_for('panel_reportes') if session['rol'] == 'admin' else url_for('mis_reportes'))
+                
+            return render_template('login.html', destino=destino, error='Correo o contraseña incorrectos')
             
-        return render_template('login.html', destino=destino, error='Correo o contraseña incorrectos')
+        except Exception as e:
+            app.logger.error(f"Error en Login: {e}")
+            return render_template('login.html', destino=destino, error='Error de conexión con la Base de Datos. Intenta más tarde.')
+            
     return render_template('login.html', destino=destino)
 
 
@@ -260,11 +272,13 @@ def registro():
             
         try:
             with db() as c:
-                # Guardamos la contraseña en texto plano
                 c.execute("INSERT INTO usuarios (nombre, correo, password, rol) VALUES (%s,%s,%s,'user')",
                           (nombre, correo, password))
         except pymysql.err.IntegrityError:
             return render_template('registro.html', error='Ese correo ya está registrado.')
+        except Exception as e:
+            app.logger.error(f"Error en Registro: {e}")
+            return render_template('registro.html', error='Error al conectar con la base de datos.')
             
         flash('Cuenta creada. Ya puedes iniciar sesión.', 'exito')
         return redirect(url_for('login'))
@@ -627,9 +641,7 @@ def admin_usuarios():
 @admin_required
 def admin_nuevo_usuario():
     with db() as c:
-        # Guardamos la contraseña en texto plano desde el panel de admin
-        c.execute("INSERT INTO usuarios (nombre, correo, password, rol) VALUES (%s,%s,%s,%s)", 
-                  (_texto('nombre'), _texto('correo'), request.form.get('password',''), _texto('rol')))
+        c.execute("INSERT INTO usuarios (nombre, correo, password, rol) VALUES (%s,%s,%s,%s)", (_texto('nombre'), _texto('correo'), request.form.get('password',''), _texto('rol')))
     return redirect(url_for('admin_usuarios'))
 
 
@@ -671,8 +683,9 @@ def estadisticas():
         datos_estados = [{'estatus_caso': 'Abierto', 'total': 0}]
     return render_template('estadisticas.html', total_reportes=t['reportes'], total_usuarios=t['usuarios'], total_instituciones=t['instituciones'], cerrados=t['cerrados'], datos_riesgo=datos_riesgo, datos_estados=datos_estados, total_casos=1)
 
+
 # ---------------------------------------------------------------------------
 # ERRORES
 # ---------------------------------------------------------------------------
 if __name__ == '__main__':
-    app.run(host='127.0.0.1', port=5000, debug=True, use_reloader=False)
+    app.run(host='0.0.0.0', port=int(os.getenv('PORT', 5000)), debug=False, use_reloader=False)
