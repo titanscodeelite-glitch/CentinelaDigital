@@ -396,9 +396,16 @@ def detalle_reporte(rid):
         c.execute("SELECT i.nombre_institucion FROM canalizaciones cn JOIN instituciones i ON i.id = cn.institucion_id WHERE cn.reporte_id=%s ORDER BY cn.id DESC LIMIT 1", (rid,))
         inst = c.fetchone()
         
+        # Nuevo: Buscamos si ya tiene una reseña (cierre)
+        cierre = None
+        if reporte['caso_id']:
+            c.execute("SELECT * FROM cierres_retroalimentacion WHERE caso_id=%s", (reporte['caso_id'],))
+            cierre = c.fetchone()
+        
     return render_template('detalle_reporte.html', reporte=reporte, comunicaciones=comunicaciones,
                            evidencias=evidencias, canalizado=inst is not None,
-                           institucion=inst['nombre_institucion'] if inst else None, es_admin=es_admin)
+                           institucion=inst['nombre_institucion'] if inst else None, 
+                           es_admin=es_admin, cierre=cierre)
 
 
 @app.route('/buscar')
@@ -520,13 +527,37 @@ def mensaje_caso(cid):
 
 
 @app.route('/caso/<int:cid>/cerrar', methods=['POST'])
-@admin_required
+@login_required
 def cerrar_caso(cid):
+    # Verificamos que el usuario sea admin o el dueño del reporte
+    es_admin = session.get('rol') == 'admin'
+    
+    with db() as c:
+        c.execute("""SELECT ca.estatus_caso, r.usuario_id FROM casos ca 
+                     JOIN reportes r ON r.id = ca.reporte_id WHERE ca.id=%s""", (cid,))
+        caso = c.fetchone()
+        
+        if not caso:
+            abort(404)
+            
+        if not es_admin and caso['usuario_id'] != session['usuario_id']:
+            abort(403) # No es su reporte
+            
+        if caso['estatus_caso'] == 'Cerrado':
+            flash('Este caso ya estaba cerrado.', 'aviso')
+            return redirect(request.referrer or url_for('inicio'))
+
     calif, lecciones = _entero('calificacion'), _texto('lecciones', 2000)
+    if calif is None or not 1 <= calif <= 5 or not lecciones:
+        flash('Indica una calificación de 1 a 5 y las lecciones aprendidas.', 'error')
+        return redirect(request.referrer or url_for('inicio'))
+
     with db() as c:
         c.execute("INSERT INTO cierres_retroalimentacion (caso_id, calificacion_satisfaccion, lecciones_aprendidas) VALUES (%s,%s,%s)", (cid, calif, lecciones))
         c.execute("UPDATE casos SET estatus_caso='Cerrado' WHERE id=%s", (cid,))
-    return redirect(url_for('detalle_caso', cid=cid, tab='cierre'))
+        
+    flash('¡Gracias por tu retroalimentación! El caso ha sido cerrado.', 'exito')
+    return redirect(request.referrer or url_for('inicio'))
 
 
 # ---------------------------------------------------------------------------
